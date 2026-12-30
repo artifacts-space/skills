@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "artifacts-space",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Save plans, specs, reports, and notes as artifacts your team can read, comment on, and share, with full version history.",
   "author": {
     "name": "Webrenew LLC",

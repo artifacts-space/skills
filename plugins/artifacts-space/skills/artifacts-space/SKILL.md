@@ -127,15 +127,50 @@ To read an attached file, call `files_get_download_url` and fetch the URL.
 
 Show an uploaded picture in Markdown with `![Alt text](/api/files/<file id>)`
 on its own line; `artifacts_formats_guide` with `kind: "markdown"` has the
-options. Give it enough pixels. A picture is drawn up to 768 pixels wide in
-the reading column, and as wide as the window in a full-width document, on
-screens that show two or more pixels for each of those.
+options. The site shows the file as you uploaded it and adds no pixels, and
+laptop and phone screens show two or more pixels for each one a picture is
+drawn at. So a picture needs twice the pixels of the width it is drawn at, or
+it looks soft.
 
-- Capture a screenshot at device scale 2 (a 1,440 pixel window gives 2,880
-  pixels) and upload it as a PNG.
-- A screenshot a tool scaled down, or a JPEG of text, looks soft.
-- A save names the pictures that are too small for their place
-  (`softPictures`). Capture those again, or draw them smaller with `#width`.
+| Where the picture goes | Drawn up to | Upload at least |
+| --- | --- | --- |
+| A document (the reading column) | 768 pixels wide | 1,536 pixels wide |
+| A full-width document (`fullWidth: true`) | the window | 2,560 pixels wide |
+| With `#width=50` | half of that | half of that |
+
+1. Capture to a file at device scale 2, as a PNG. A 1,440 by 900 window then
+   gives 2,880 by 1,800 pixels, enough for every row above.
+   - Playwright: `await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })`,
+     then `await page.screenshot({ path: "shot.png" })`.
+   - Puppeteer: `await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 })`,
+     then `await page.screenshot({ path: "shot.png" })`. Without the first
+     `await` the picture can be taken before the scale is set.
+   - Chrome from a shell: `--headless --window-size=1440,900 --force-device-scale-factor=2 --screenshot=shot.png <url>`.
+2. Check the width before you upload: `sips -g pixelWidth shot.png` on macOS,
+   or `file shot.png`.
+3. Upload it with `files_request_upload` and no `pagePath`, PUT the bytes, then
+   `files_finalize`, which returns the `width` and `height` the server read.
+4. Save, and read the result. `softPictures` names each picture that is too
+   small for its place, its line, and the width it needs. Fix those before
+   you give the person the link: capture again, or draw the picture smaller
+   with `#width`.
+
+What goes wrong:
+
+- A screenshot your browser or computer tool showed you in the conversation
+  is scaled down. Capture to a file instead.
+- A JPEG of text looks soft at any size. Use PNG for screenshots.
+- `pagePath`, `page_files_request_uploads`, and `page_files_publish` are for
+  the files an `html` page loads. Never upload a document's pictures that
+  way: the server keeps no size for a page file, so no save can warn you.
+- To fix a picture in a saved document, upload the sharper file and save the
+  text with the new file id in the block (`artifacts_update`). `files_replace`
+  does not change a picture a document shows.
+
+For many screenshots of an app, prefer an `html` artifact with a `board`:
+each picture is a frame at its real width. Give a frame its `width` in CSS
+pixels, half the file's pixels for a capture at device scale 2 (1440 for a
+2,880 pixel screenshot).
 
 ## Update instead of duplicating
 
