@@ -22,6 +22,11 @@ test("should refuse an error page, so it never overwrites the copies", () => {
   assert.match(servedSkillProblem(200, "---\nname: another-skill\ndescription: x\n---\n"), /did not answer/);
 });
 
+test("should refuse a body cut short after the frontmatter", () => {
+  const frontmatterOnly = skill.slice(0, skill.indexOf("\n---\n", 4) + 5);
+  assert.match(servedSkillProblem(200, frontmatterOnly), /no text under it/);
+});
+
 test("should name no copy when both match the served text", () => {
   assert.deepEqual(staleCopies(root, skill), []);
 });

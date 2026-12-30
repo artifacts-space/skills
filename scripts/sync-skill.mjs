@@ -22,6 +22,8 @@ const FRONTMATTER = /^---\r?\n[\s\S]*?^name: artifacts-space$[\s\S]*?\r?\n---\r?
 export function servedSkillProblem(status, body) {
   if (status !== 200) return `${SKILL_URL} answered ${status}`;
   if (!FRONTMATTER.test(body)) return `${SKILL_URL} did not answer with the artifacts-space skill`;
+  // A body cut short after its frontmatter is not the skill either.
+  if (!/^# \S/m.test(body.replace(FRONTMATTER, ""))) return `${SKILL_URL} answered with the skill's frontmatter and no text under it`;
   return null;
 }
 
