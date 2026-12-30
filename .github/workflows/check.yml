@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, and on request: the site's skill can change while nothing changes here.
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,3 +22,5 @@ jobs:
           node-version: 22
       - run: node scripts/check-skills.mjs
       - run: node --test "tests/**/*.test.mjs"
+      # The skill here must be the one artifacts.space serves (scripts/sync-skill.mjs).
+      - run: node scripts/sync-skill.mjs --check

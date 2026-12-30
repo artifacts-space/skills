@@ -9,6 +9,14 @@ file; edit `AGENTS.md`, never replace the symlink.
   repository root, or skills.sh stops looking in `skills/`.
 - The `description` decides when an agent loads the skill. Write it as a
   precise trigger: when to save, read, or update artifacts.
+- The `artifacts-space` skill's text follows the site. The app serves its
+  own copy from its MCP server and at
+  `https://artifacts.space/skills/artifacts-space/SKILL.md`, so edit the
+  skill there (`src/lib/skills/artifacts-space/SKILL.md` in the app), ship
+  it, then run `node scripts/sync-skill.mjs` here, which writes both copies.
+  Never edit that skill only here: `node scripts/sync-skill.mjs --check`
+  runs in CI, weekly too, and fails while a copy differs from the site's.
+  `import-artifacts` lives only here.
 - Keep skills thin. Name only tools that exist in the app's
   `src/lib/mcp/tool-access.ts`, and defer format details to the
   `artifacts_formats_guide` MCP tool instead of restating the catalog.
