@@ -13,8 +13,16 @@ npx skills add artifacts-space/skills
 ```
 
 The [skills](https://skills.sh) CLI installs the skill for the agents it finds
-on your machine: Claude Code, Cursor, Codex, OpenCode, GitHub Copilot, Gemini
-CLI, Windsurf, and many more. Add `-g` to install it for every project.
+on your machine: Cursor, Codex, OpenCode, GitHub Copilot, Gemini CLI,
+Windsurf, and many more. Add `-g` to install it for every project, and run
+`npx skills update` for the newest copy.
+
+**Claude Code needs no install.** The artifacts.space MCP server serves this
+skill itself, and Claude Code 2.1.331 or later reads it from there: once the
+server is connected, `/skills` lists `artifacts:artifacts-space`, and a newer
+skill arrives on its own. Installing the copy from this repository as well
+can show the skill twice. On a Team or Enterprise plan, skills from MCP servers
+may be off until an owner turns them on; install from here then.
 
 ## Plugin
 
@@ -35,7 +43,10 @@ It is not in any app's directory yet. Once it is listed, you install it from:
 Until then, `npx skills add` above and the MCP server below give you the same
 skill and tools.
 
-Maintainers: `node scripts/check-skills.mjs` checks the plugin too. Before you
+Maintainers: the `artifacts-space` skill's text is the one the site serves at
+<https://artifacts.space/skills/artifacts-space/SKILL.md>. Change it in the
+app, ship it, then run `node scripts/sync-skill.mjs` here; CI fails while the
+two differ. `node scripts/check-skills.mjs` checks the plugin too. Before you
 send it to a directory, run it with `--release`, and build the OpenAI upload
 with `node scripts/build-openai-zip.mjs` (it writes to `dist/`). The upload's
 `mcp.json` is the plugin's file unchanged, with no sign-in settings: a current

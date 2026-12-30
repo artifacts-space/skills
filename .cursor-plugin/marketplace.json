@@ -12,7 +12,7 @@
       "name": "artifacts-space",
       "source": "plugins/artifacts-space",
       "description": "Save plans, specs, reports, and notes as artifacts your team can read, comment on, and share, with full version history.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "logo": "assets/logo.png"
     }
   ]
