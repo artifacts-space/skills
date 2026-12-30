@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { servedSkillProblem, SKILL_COPIES, SKILL_URL, staleCopies } from "../scripts/sync-skill.mjs";
+import { servedSkillProblem, shrinksTooMuch, SKILL_COPIES, SKILL_URL, staleCopies } from "../scripts/sync-skill.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const skill = readFileSync(new URL("../skills/artifacts-space/SKILL.md", import.meta.url), "utf8");
@@ -35,4 +35,20 @@ test("should name every copy that differs", () => {
   assert.deepEqual(staleCopies(root, `${skill}\nA new line.\n`), SKILL_COPIES);
   const onlyPlugin = (file) => (file.includes("plugins") ? "old" : skill);
   assert.deepEqual(staleCopies(root, skill, onlyPlugin), [SKILL_COPIES[1]]);
+});
+
+test("should refuse a body that stops mid-line", () => {
+  assert.match(servedSkillProblem(200, skill.slice(0, Math.floor(skill.length / 2)).replace(/\n$/, "") + "cut"), /stops mid-line/);
+});
+
+test("should ask before writing a text under half the length of a copy", () => {
+  const firstHeading = skill.slice(0, skill.indexOf("\n", skill.indexOf("\n# ") + 1) + 1);
+  assert.equal(servedSkillProblem(200, firstHeading), null);
+  assert.equal(shrinksTooMuch(skill, firstHeading), true);
+  assert.equal(shrinksTooMuch(skill, `${skill}One more line.\n`), false);
+});
+
+test("should not count line endings when a checkout holds CRLF", () => {
+  const crlf = () => skill.replace(/\n/g, "\r\n");
+  assert.deepEqual(staleCopies(root, skill, crlf), []);
 });
